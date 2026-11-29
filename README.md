@@ -2,7 +2,7 @@
 
 ## Project contribution
 
-Unifies Indian equity and crypto tracking with portfolio analytics, market context, and an AI assistant in a single dashboard.
+Unifies Indian equity and crypto tracking with portfolio analytics, market context and an AI assistant in a single dashboard.
 
 ## Architecture
 
