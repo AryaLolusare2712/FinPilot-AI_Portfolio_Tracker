@@ -1,7 +1,3 @@
-## License
-
-This project is licensed under the [MIT License](LICENSE).
-
 # FinPilot — AI Portfolio Tracker
 
 ## Project contribution
@@ -159,3 +155,7 @@ Set your environment variables in Heroku's Config Vars under **Settings**.
 FinPilot is a personal portfolio tracking tool. Nothing in this application constitutes financial advice. Always do your own research before making investment decisions.
 
 ---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
