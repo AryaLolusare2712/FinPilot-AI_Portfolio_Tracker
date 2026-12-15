@@ -1,5 +1,7 @@
 # FinPilot — AI Portfolio Tracker
 
+**Contributions welcome:** [Browse open issues](../../issues) · [Report a bug or suggest a feature](../../issues/new/choose). Please check for duplicates before opening an issue.
+
 ## Project contribution
 
 Unifies Indian equity and crypto tracking with portfolio analytics, market context and an AI assistant in a single dashboard.
