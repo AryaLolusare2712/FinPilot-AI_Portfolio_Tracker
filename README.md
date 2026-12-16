@@ -6,6 +6,16 @@
 
 Unifies Indian equity and crypto tracking with portfolio analytics, market context and an AI assistant in a single dashboard.
 
+## Export to a spreadsheet
+
+Use **Download holdings CSV** or **Download transactions CSV** in the sidebar.
+Each button is disabled when its list is empty. Both use the currently loaded
+portfolio. Holdings show average purchase prices, while transactions retain
+the recorded time and price. Prices use INR unless the record specifies a
+currency. Exports omit notes, credentials and unlisted fields.
+
+Run the offline checks with `python -m unittest discover -s tests`.
+
 ## Architecture
 
 ```mermaid
