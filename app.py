@@ -16,6 +16,7 @@ os.environ["GEMINI_API_KEY"] = GEMINI_API_KEY
 
 from core.portfolio import (add_holding, remove_holding,
                              load_portfolio, get_transaction_history)
+from core.exports import holdings_csv, transactions_csv
 from core.analyzer import get_full_portfolio_data, get_allocation_data
 from agents.llm_agent import LLMAgent
 from agents.stock_agent import StockAgent
@@ -220,6 +221,18 @@ with st.sidebar:
     st.markdown(f'<div style="font-size:10px;font-family:monospace;color:#4a6278">'
                 f'Transactions: <span style="color:#dde6f0">{txn_count}</span></div>',
                 unsafe_allow_html=True)
+
+    st.download_button(
+        "Download holdings CSV", holdings_csv(portfolio_raw),
+        file_name="holdings.csv", mime="text/csv",
+        disabled=not (stocks_held or crypto_held),
+    )
+    st.download_button(
+        "Download transactions CSV", transactions_csv(portfolio_raw),
+        file_name="transactions.csv", mime="text/csv",
+        disabled=not txn_count,
+    )
+
 
 # ══════════════════════════════════════════════════════════════
 # TABS
