@@ -39,3 +39,14 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(row["Total"], "100")
         self.assertEqual(row["Action"], "BUY")
         self.assertEqual(entry["symbol"], "=1+1")
+
+    def test_formula_prefixes_with_and_without_leading_whitespace(self):
+        for symbol in ("+1", "-1", "@test", "  +1", "\t-1", " \t@test"):
+            with self.subTest(symbol=symbol):
+                exports = (
+                    holdings_csv({"stocks": {symbol: {}}}),
+                    transactions_csv({"transactions": [{"symbol": symbol}]}),
+                )
+                for result in exports:
+                    row, = csv.DictReader(StringIO(result))
+                    self.assertEqual(row["Symbol"], "'" + symbol)
