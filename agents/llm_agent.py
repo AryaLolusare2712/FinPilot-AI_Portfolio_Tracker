@@ -18,6 +18,13 @@ Get a free key at: https://aistudio.google.com
 """
 
 
+_QUOTE_SCOPE = (
+    "If there are unpriced holdings, current value and P&L cover quoted holdings only. "
+    "If all holdings are unpriced, state that current value and P&L are unavailable. "
+    "Total invested covers all holdings. Treat data_error holdings as unpriced."
+)
+
+
 class LLMAgent:
 
     def __init__(self, model: str = "gemini-2.5-flash"):
@@ -51,6 +58,8 @@ class LLMAgent:
         prompt = f"""You are an expert Indian financial advisor.
 
 PORTFOLIO SUMMARY:
+{_QUOTE_SCOPE}
+Unpriced holdings: {summary.get('unpriced_holdings', 0)}
 Total Invested: ₹{summary.get('total_invested', 0):,.2f}
 Current Value:  ₹{summary.get('total_current_value', 0):,.2f}
 Total P&L:      ₹{summary.get('total_pnl', 0):,.2f}
@@ -87,6 +96,8 @@ Keep under 350 words. Use simple language."""
         prompt = f"""You are a friendly AI investment advisor for an Indian investor.
 
 Portfolio:
+{_QUOTE_SCOPE}
+- Unpriced holdings: {summary.get('unpriced_holdings', 0)}
 - Invested: ₹{summary.get('total_invested', 0):,.2f}
 - Value:    ₹{summary.get('total_current_value', 0):,.2f}
 - P&L:      ₹{summary.get('total_pnl', 0):,.2f} ({summary.get('total_pnl_pct', 0):.1f}%)
@@ -104,6 +115,7 @@ Respond helpfully and concisely (max 200 words)."""
         summary = portfolio_data.get("summary", {})
         prompt = f"""Generate a professional weekly investment report for an Indian investor.
 
+{_QUOTE_SCOPE}
 Data: {json.dumps(summary, indent=2)}
 Stocks: {json.dumps(portfolio_data.get('stocks', []), indent=2)}
 Crypto: {json.dumps(portfolio_data.get('crypto', []), indent=2)}

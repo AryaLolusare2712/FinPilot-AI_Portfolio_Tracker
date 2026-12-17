@@ -264,19 +264,32 @@ with tab_overview:
     stocks  = data.get("stocks", [])
     crypto  = data.get("crypto", [])
 
+    all_assets = stocks + crypto
+    priced_assets = [asset for asset in all_assets if not asset.get("data_error")]
+    unpriced = summary.get("unpriced_holdings", 0)
+    if unpriced:
+        st.warning(
+            f"Live quotes are unavailable for {unpriced} of {len(all_assets)} holdings. "
+            "Total invested includes every holding. Current value and P&L cover quoted holdings."
+        )
+
     # KPI row
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         st.metric("💰 Total Invested", fmt_inr(summary.get("total_invested", 0)))
     with k2:
-        st.metric("📈 Current Value", fmt_inr(summary.get("total_current_value", 0)))
+        current = summary.get("total_current_value", 0)
+        st.metric("📈 Quoted Value" if unpriced else "📈 Current Value",
+                  "Unavailable" if unpriced and not priced_assets else fmt_inr(current))
     with k3:
         pnl     = summary.get("total_pnl", 0)
         pnl_pct = summary.get("total_pnl_pct", 0)
-        st.metric("⚡ Total P&L", fmt_inr(pnl), delta=f"{pnl_pct:+.2f}%")
+        pnl_available = bool(priced_assets) or not unpriced
+        st.metric("⚡ Quoted Holdings P&L" if unpriced else "⚡ Total P&L",
+                  fmt_inr(pnl) if pnl_available else "Unavailable",
+                  delta=f"{pnl_pct:+.2f}%" if pnl_available else None)
     with k4:
-        all_assets = stocks + crypto
-        best = max(all_assets, key=lambda x: x.get("pnl_pct", 0)) if all_assets else None
+        best = max(priced_assets, key=lambda x: x.get("pnl_pct", 0), default=None)
         st.metric("🏆 Best Performer",
                   best["symbol"] if best else "—",
                   delta=f"{best['pnl_pct']:+.2f}%" if best else None)
@@ -288,6 +301,8 @@ with tab_overview:
     ch1, ch2 = st.columns(2)
 
     with ch1:
+        if unpriced:
+            st.caption("Allocation uses the invested amount for holdings without live quotes.")
         st.markdown('<div style="font-size:9px;letter-spacing:.14em;text-transform:uppercase;'
                     'color:#00e5a0;font-family:monospace;margin-bottom:8px">● ALLOCATION BY VALUE</div>',
                     unsafe_allow_html=True)
@@ -318,9 +333,9 @@ with tab_overview:
         st.markdown('<div style="font-size:9px;letter-spacing:.14em;text-transform:uppercase;'
                     'color:#00e5a0;font-family:monospace;margin-bottom:8px">● P&L PER ASSET</div>',
                     unsafe_allow_html=True)
-        if all_assets:
-            syms   = [a["symbol"] for a in all_assets]
-            pnls   = [a.get("pnl", 0) for a in all_assets]
+        if priced_assets:
+            syms   = [a["symbol"] for a in priced_assets]
+            pnls   = [a.get("pnl", 0) for a in priced_assets]
             colors = ["#00e5a0" if p >= 0 else "#ff4d6d" for p in pnls]
             fig2 = go.Figure(go.Bar(
                 x=syms, y=pnls,
@@ -355,11 +370,11 @@ with tab_overview:
                 "Name":          s.get("name", s["symbol"]),
                 "Qty":           s["quantity"],
                 "Buy Price":     fmt_inr(s["buy_price"]),
-                "Current Price": fmt_inr(s["current_price"]),
+                "Current Price": "Unavailable" if s.get("data_error") else fmt_inr(s["current_price"]),
                 "Invested":      fmt_inr(s.get("invested", 0)),
-                "Value":         fmt_inr(s.get("current_value", 0)),
-                "P&L":           fmt_inr(s.get("pnl", 0)),
-                "P&L %":         f"{s.get('pnl_pct', 0):+.2f}%",
+                "Value":         "Unavailable" if s.get("data_error") else fmt_inr(s.get("current_value", 0)),
+                "P&L":           "Unavailable" if s.get("data_error") else fmt_inr(s.get("pnl", 0)),
+                "P&L %":         "Unavailable" if s.get("data_error") else f"{s.get('pnl_pct', 0):+.2f}%",
                 "Day Chg %":     f"{s.get('change_pct', 0):+.2f}%",
                 "Exchange":      s.get("exchange", "NSE"),
             })
@@ -376,11 +391,11 @@ with tab_overview:
                 "Symbol":        c["symbol"],
                 "Qty":           c["quantity"],
                 "Buy Price":     fmt_inr(c["buy_price"]),
-                "Current Price": fmt_inr(c["current_price"]),
+                "Current Price": "Unavailable" if c.get("data_error") else fmt_inr(c["current_price"]),
                 "Invested":      fmt_inr(c.get("invested", 0)),
-                "Value":         fmt_inr(c.get("current_value", 0)),
-                "P&L":           fmt_inr(c.get("pnl", 0)),
-                "P&L %":         f"{c.get('pnl_pct', 0):+.2f}%",
+                "Value":         "Unavailable" if c.get("data_error") else fmt_inr(c.get("current_value", 0)),
+                "P&L":           "Unavailable" if c.get("data_error") else fmt_inr(c.get("pnl", 0)),
+                "P&L %":         "Unavailable" if c.get("data_error") else f"{c.get('pnl_pct', 0):+.2f}%",
                 "24h Chg %":     f"{c.get('change_pct', 0):+.2f}%",
             })
         st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
