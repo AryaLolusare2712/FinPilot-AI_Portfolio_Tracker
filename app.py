@@ -15,7 +15,8 @@ GEMINI_API_KEY = st.secrets["GEMINI_API_KEY"]
 os.environ["GEMINI_API_KEY"] = GEMINI_API_KEY
 
 from core.portfolio import (add_holding, remove_holding,
-                             load_portfolio, get_transaction_history)
+                             load_portfolio, get_transaction_history,
+                             PortfolioReadError)
 from core.exports import holdings_csv, transactions_csv
 from core.analyzer import get_full_portfolio_data, get_allocation_data
 from agents.llm_agent import LLMAgent
@@ -182,7 +183,11 @@ with st.sidebar:
                 'color:#4a6278;font-family:monospace;margin-bottom:8px">HOLDINGS</div>',
                 unsafe_allow_html=True)
 
-    portfolio_raw = load_portfolio()
+    try:
+        portfolio_raw = load_portfolio()
+    except PortfolioReadError as exc:
+        st.error(str(exc))
+        st.stop()
     stocks_held   = portfolio_raw.get("stocks", {})
     crypto_held   = portfolio_raw.get("crypto", {})
 
