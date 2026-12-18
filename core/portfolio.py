@@ -6,9 +6,11 @@ import os
 from datetime import datetime
 from typing import Optional
 
-# Use absolute path relative to this file so it always writes to project root
-_HERE = os.path.dirname(os.path.abspath(__file__))
-PORTFOLIO_FILE = os.path.join(os.getcwd(), "portfolio.json")
+# Keep the existing launch-directory default for deployments without an override.
+_configured_file = os.environ.get("FINPILOT_PORTFOLIO_FILE")
+if _configured_file and not os.path.isabs(_configured_file):
+    raise ValueError("FINPILOT_PORTFOLIO_FILE must be an absolute path.")
+PORTFOLIO_FILE = _configured_file or os.path.join(os.getcwd(), "portfolio.json")
 
 
 def _default_portfolio() -> dict:

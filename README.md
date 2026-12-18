@@ -123,6 +123,29 @@ When deploying to Streamlit Cloud, add these under **App settings > Secrets** in
 streamlit run app.py
 ```
 
+#### Use the same portfolio from another directory
+
+By default FinPilot still reads and writes `portfolio.json` in the directory
+where you launch Streamlit. To keep using the same holdings when the launch
+directory changes, set `FINPILOT_PORTFOLIO_FILE` to the **absolute path** of your
+existing file before starting the app. FinPilot does not move the file. Use an
+existing writable parent directory when configuring a new file.
+
+On Linux or macOS:
+
+```bash
+export FINPILOT_PORTFOLIO_FILE="/path/to/your/existing/portfolio.json"
+streamlit run /path/to/FinPilot/app.py
+```
+
+On PowerShell:
+
+```powershell
+$env:FINPILOT_PORTFOLIO_FILE = "C:\path\to\your\existing\portfolio.json"
+streamlit run C:\path\to\FinPilot\app.py
+```
+
+
 ---
 
 ## Secrets
