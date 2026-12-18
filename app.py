@@ -17,6 +17,7 @@ os.environ["GEMINI_API_KEY"] = GEMINI_API_KEY
 from core.portfolio import (add_holding, remove_holding,
                              load_portfolio, get_transaction_history)
 from core.exports import holdings_csv, transactions_csv
+from core.quote_display import format_quote_change
 from core.analyzer import get_full_portfolio_data, get_allocation_data
 from agents.llm_agent import LLMAgent
 from agents.stock_agent import StockAgent
@@ -375,7 +376,7 @@ with tab_overview:
                 "Value":         "Unavailable" if s.get("data_error") else fmt_inr(s.get("current_value", 0)),
                 "P&L":           "Unavailable" if s.get("data_error") else fmt_inr(s.get("pnl", 0)),
                 "P&L %":         "Unavailable" if s.get("data_error") else f"{s.get('pnl_pct', 0):+.2f}%",
-                "Day Chg %":     f"{s.get('change_pct', 0):+.2f}%",
+                "Day Chg %":     format_quote_change(s),
                 "Exchange":      s.get("exchange", "NSE"),
             })
         st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
@@ -396,7 +397,7 @@ with tab_overview:
                 "Value":         "Unavailable" if c.get("data_error") else fmt_inr(c.get("current_value", 0)),
                 "P&L":           "Unavailable" if c.get("data_error") else fmt_inr(c.get("pnl", 0)),
                 "P&L %":         "Unavailable" if c.get("data_error") else f"{c.get('pnl_pct', 0):+.2f}%",
-                "24h Chg %":     f"{c.get('change_pct', 0):+.2f}%",
+                "24h Chg %":     format_quote_change(c),
             })
         st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
 
