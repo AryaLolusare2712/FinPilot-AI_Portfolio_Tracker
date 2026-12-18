@@ -21,29 +21,37 @@ def _default_portfolio() -> dict:
     }
 
 
+class PortfolioReadError(RuntimeError):
+    """An existing portfolio could not be read safely."""
+
+
 def load_portfolio() -> dict:
-    """Portfolio JSON se load karo"""
+    """Load the existing portfolio or return defaults for a missing file."""
     path = os.path.normpath(PORTFOLIO_FILE)
-    if not os.path.exists(path):
-        save_portfolio(_default_portfolio())
-    if os.path.exists(path):
-        try:
-            with open(path, "r") as f:
-                data = json.load(f)
-                for key in ["stocks", "crypto", "transactions"]:
-                    if key not in data:
-                        data[key] = {} if key != "transactions" else []
-                return data
-        except (json.JSONDecodeError, IOError):
-            return _default_portfolio()
-    return _default_portfolio()
+    recovery = f"Repair or restore your portfolio file ({path}) before editing holdings."
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        return _default_portfolio()
+    except (OSError, ValueError) as exc:
+        raise PortfolioReadError(recovery) from exc
+
+    if not isinstance(data, dict):
+        raise PortfolioReadError(recovery)
+    for key, default in (("stocks", {}), ("crypto", {}), ("transactions", [])):
+        data.setdefault(key, default)
+        if not isinstance(data[key], type(default)):
+            raise PortfolioReadError(recovery)
+    return data
 
 
 def save_portfolio(portfolio: dict):
-    """Portfolio JSON mein save karo"""
+    """Save changes only if the current portfolio can still be read."""
+    load_portfolio()
     path = os.path.normpath(PORTFOLIO_FILE)
     portfolio["last_updated"] = datetime.now().isoformat()
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(portfolio, f, indent=2)
 
 
