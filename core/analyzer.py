@@ -24,6 +24,7 @@ def get_full_portfolio_data() -> dict:
 
     total_invested = 0.0
     total_current = 0.0
+    priced_invested = 0.0
 
     # ── Stocks ────────────────────────────────────────────────
     stock_symbols = list(portfolio.get("stocks", {}).keys())
@@ -35,7 +36,6 @@ def get_full_portfolio_data() -> dict:
             result["errors"].append(
                 f"Stock {symbol}: {live.get('error', 'Price unavailable')}"
             )
-            # FIX: do NOT add pnl amounts to totals when data is errored
             pnl = calculate_pnl(symbol, holding["quantity"],
                                  holding["buy_price"], holding["buy_price"])
             result["stocks"].append({
@@ -53,7 +53,7 @@ def get_full_portfolio_data() -> dict:
                 "data_error": True,
                 **pnl
             })
-            # FIX: skip adding errored holding to totals (was double-counting)
+            total_invested += pnl["invested"]
             continue
 
         pnl = calculate_pnl(symbol, holding["quantity"],
@@ -78,6 +78,7 @@ def get_full_portfolio_data() -> dict:
             **pnl
         })
         total_invested += pnl["invested"]
+        priced_invested += pnl["invested"]
         total_current += pnl["current_value"]
 
     # ── Crypto ────────────────────────────────────────────────
@@ -94,7 +95,6 @@ def get_full_portfolio_data() -> dict:
                 result["errors"].append(
                     f"Crypto {symbol}: {live.get('error', 'Price unavailable')}"
                 )
-                # FIX: skip errored holding from totals
                 pnl = calculate_pnl(symbol, holding["quantity"],
                                      holding["buy_price"], holding["buy_price"])
                 result["crypto"].append({
@@ -106,6 +106,7 @@ def get_full_portfolio_data() -> dict:
                     "data_error": True,
                     **pnl
                 })
+                total_invested += pnl["invested"]
                 continue
 
             pnl = calculate_pnl(symbol, holding["quantity"],
@@ -123,17 +124,19 @@ def get_full_portfolio_data() -> dict:
                 **pnl
             })
             total_invested += pnl["invested"]
+            priced_invested += pnl["invested"]
             total_current += pnl["current_value"]
 
     # ── Summary ───────────────────────────────────────────────
-    total_pnl = total_current - total_invested
+    total_pnl = total_current - priced_invested
     result["summary"] = {
         "total_invested": round(total_invested, 2),
         "total_current_value": round(total_current, 2),
         "total_pnl": round(total_pnl, 2),
         "total_pnl_pct": round(
-            (total_pnl / total_invested * 100) if total_invested > 0 else 0, 2
+            (total_pnl / priced_invested * 100) if priced_invested > 0 else 0, 2
         ),
+        "unpriced_holdings": len(result["errors"]),
         "total_stocks": len(result["stocks"]),
         "total_crypto": len(result["crypto"]),
         "is_profit": total_pnl >= 0
